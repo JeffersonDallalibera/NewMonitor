@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta http-equiv="refresh" content="60">
+    <title><%= title %></title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.1.3/css/bootstrap.min.css" integrity="sha384-MCw98/SFnGE8fJT3GXwEOngsV7Zt27NXFoaoApmYm81iuXoPkFOJwJ8ERdknLPMO" crossorigin="anonymous">    
+    <link href="//maxcdn.bootstrapcdn.com/font-awesome/4.1.0/css/font-awesome.min.css" rel="stylesheet">    
+    <script src='/javascripts/sortingalertas.js'></script>     
+  </head>
+  <body onload="checkCookie();">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark text-light">
+        <a class="navbar-brand" href="#"><%= title %></a>
+        <div class="collapse navbar-collapse" id="navbarSupportedContent">
+            <ul class="navbar-nav mr-auto">
+            <li class="nav-item">
+                <a class="nav-link" href="/">Incidentes <span class="sr-only">(current)</span></a>
+            </li>
+            <li class="nav-item active">
+                <a class="nav-link" href="alertas">Alertas</a>
+            </li> 
+            <li class="nav-item">
+              <a class="nav-link" href="contadores">Contadores</a>
+          </li>                   
+            </ul>                        
+            <i class="fa fa-question-circle" onclick="parent.open('http://192.168.1.60:8090/display/ATSLOG/Alertas+ATSMonitor')" aria-hidden="true"></i>
+            </form>
+        </div>
+    </nav>
+    <section>      
+      <div>
+        <table id="tabelaMestre" class="table">
+          <tbody>
+          <tr>
+            <th onclick="sortTableClick(0, 'true')">Sequencia <i class="fa fa-fw fa-sort"></i></th>            
+            <th onclick="sortTableClick(1)">Cliente <i class="fa fa-fw fa-sort"></i></th>
+            <th onclick="sortTableClick(2)">Versão do Monitor <i class="fa fa-fw fa-sort"></i></th>            
+            <th onclick="sortTableClick(3)">Data de Abertura <i class="fa fa-fw fa-sort"></i></th>
+            <th onclick="sortTableClick(4)">Aplicação <i class="fa fa-fw fa-sort"></i></th>	          
+            <th>Descrição</th>	          
+            <th>Detalhe</th>
+            <th></th>
+          </tr>
+          <% for(var i=0; i < alertas.recordset.length; i++) {%>            
+            <tr>            
+              <td><%= i+1 %></td>              
+              <td><%= alertas.recordset[i].Mon_Cliente %></td>
+              <td><%= alertas.recordset[i].Mon_Versao %></td>
+              <td><%= moment.utc(alertas.recordset[i].Ale_Dat_Inicio).format('L LTS') %></td>
+              <td><%= alertas.recordset[i].Ale_Metodo %></td>
+              <td><%= alertas.recordset[i].Ale_Descricao %></td>              
+              <td><%= alertas.recordset[i].Ale_Detalhe %></td>              
+              <td>   
+                <div>
+                  <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#modalFinalizarAlerta">
+                    Resolver
+                  </button>                          
+                  <!-- Modal -->
+                  <div class="modal fade" id="modalFinalizarAlerta" tabindex="-1" role="dialog" aria-labelledby="Finalizar Alerta" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered" role="document">
+                      <div class="modal-content">
+                        <div class="modal-header">
+                          <h5 class="modal-title" id="modalFinalizarAlertaTitle">Finalizar Alerta</h5>
+                          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                          </button>
+                        </div>
+                        <div class="modal-body">
+                          <form id="finalizaralerta" action="/finalizaralerta" method="POST">
+                            <div class="form-group">
+                              <label for="usuario" class="col-form-label">Usuario:</label>
+                              <input name="usuario" type="text" class="form-control">
+                            </div>
+                            <div class="form-group">
+                              <label for="resolucao" class="col-form-label">Resolução:</label>
+                              <textarea name="resolucao" class="form-control"></textarea>
+                            </div>
+                            <input name="alerta" type="hidden" value="<%= alertas.recordset[i].Ale_Codigo %>"/>
+                          </form>
+                        </div>
+                        <div class="modal-footer">
+                          <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+                          <button type="submit" form="finalizaralerta" class="btn btn-primary">Finalizar Alerta</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>  
+                </div>             
+            </tr>                            
+          <% } %>              
+          </tbody>
+        </table>      
+      </div>                  
+    </section>   
+    <script src="https://code.jquery.com/jquery-3.3.1.slim.min.js" integrity="sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.3/umd/popper.min.js" integrity="sha384-ZMP7rVo3mIykV+2+9J3UJ46jBk0WLaUAdn689aCwoqbBJiSnjAK/l8WvCWPIPm49" crossorigin="anonymous"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.1.3/js/bootstrap.min.js" integrity="sha384-ChfqqxuZUCnJSK3+MXmPNIyE6ZbWh2IMqE241rYiqJxyMiZ6OW/JmZQ5stwEULTy" crossorigin="anonymous"></script>
+  </body>
+</html>
